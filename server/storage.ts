@@ -1,12 +1,10 @@
 import { type User, type InsertUser } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByPhoneOrEmail(phoneOrEmail: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
 }
 
@@ -15,6 +13,11 @@ export class MemStorage implements IStorage {
 
   constructor() {
     this.users = new Map();
+    
+    this.createUser({
+      username: "081234567890",
+      password: "password123",
+    });
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -24,6 +27,12 @@ export class MemStorage implements IStorage {
   async getUserByUsername(username: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(
       (user) => user.username === username,
+    );
+  }
+
+  async getUserByPhoneOrEmail(phoneOrEmail: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === phoneOrEmail,
     );
   }
 
